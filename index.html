@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Matrizes</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        min-height: 100vh;
+        color: #eaeaea;
+        padding: 20px;
+    }
+    h1 {
+        text-align: center;
+        margin-bottom: 8px;
+        font-size: 2em;
+        background: linear-gradient(90deg, #e94560, #f5a623);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    .subtitle {
+        text-align: center;
+        opacity: 0.7;
+        margin-bottom: 25px;
+        font-size: 14px;
+    }
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    @media (max-width: 800px) {
+        .container { grid-template-columns: 1fr; }
+    }
+    .panel {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 20px;
+        backdrop-filter: blur(10px);
+    }
+    .panel h2 {
+        font-size: 1.1em;
+        margin-bottom: 12px;
+        color: #f5a623;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .controls {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 15px;
+        align-items: center;
+    }
+    label {
+        font-size: 13px;
+        opacity: 0.85;
+    }
+    input[type="number"] {
+        width: 60px;
+        padding: 6px 8px;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 6px;
+        color: #fff;
+        font-size: 14px;
+        text-align: center;
+    }
+    input[type="number"]:focus {
+        outline: none;
+        border-color: #f5a623;
+        box-shadow: 0 0 0 2px rgba(245, 166, 35, 0.2);
+    }
+    button {
+        background: linear-gradient(135deg, #e94560, #c81e4a);
+        color: #fff;
+        border: none;
+        padding: 9px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: transform 0.1s, box-shadow 0.1s;
+    }
+    button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(233, 69, 96, 0.4);
+    }
+    button:active { transform: translateY(0); }
+    button.secondary { background: linear-gradient(135deg, #4a5568, #2d3748); }
+    button.success { background: linear-gradient(135deg, #38a169, #2f855a); }
+    .matrix {
+        display: inline-grid;
+        gap: 6px;
+        padding: 12px;
+        background: rgba(0, 0, 0, 0.25);
+        border-radius: 8px;
+        border-left: 3px solid #f5a623;
+        margin: 8px 0;
+    }
+    .matrix input {
+        width: 70px;
+        padding: 8px;
+        text-align: center;
+        font-size: 15px;
+        font-family: 'Courier New', monospace;
+        font-weight: 600;
+    }
+    .op-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin: 15px 0;
+        flex-wrap: wrap;
+    }
+    .op-row select {
+        padding: 8px 12px;
+        background: rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 6px;
+        color: #fff;
+        font-size: 14px;
+        cursor: pointer;
+    }
+    .op-row select option { background: #16213e; }
+    .op-row input[type="number"] { width: 80px; }
+    .op-symbol {
+        font-size: 24px;
+        font-weight: bold;
+        color: #f5a623;
+        padding: 0 5px;
+    }
+    #resultDisplay {
+        background: rgba(0, 0, 0, 0.35);
+        border: 2px solid #38a169;
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 15px;
+        min-height: 80px;
+    }
+    #resultDisplay.empty {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0.5;
+        font-style: italic;
+        border-style: dashed;
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+    .result-label {
+        font-size: 12px;
+        color: #38a169;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+        font-weight: 600;
+    }
+    .result-matrix {
+        display: inline-grid;
+        gap: 6px;
+        padding: 10px;
+        background: rgba(56, 161, 105, 0.1);
+        border-radius: 6px;
+    }
+    .result-matrix .cell {
+        width: 70px;
+        padding: 8px;
+        text-align: center;
+        font-family: 'Courier New', monospace;
+        font-weight: 600;
+        font-size: 15px;
+        color: #fff;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 4px;
+    }
+    .scalar-input {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .error-msg {
+        color: #fc8181;
+        background: rgba(252, 129, 129, 0.1);
+        border: 1px solid rgba(252, 129, 129, 0.3);
+        padding: 10px;
+        border-radius: 6px;
+        font-size: 13px;
+    }
+    .info-box {
+        background: rgba(245, 166, 35, 0.1);
+        border-left: 3px solid #f5a623;
+        padding: 10px 14px;
+        margin: 10px 0;
+        font-size: 12px;
+        line-height: 1.5;
+        border-radius: 4px;
+    }
+    .status {
+        font-size: 11px;
+        opacity: 0.6;
+        margin-top: 8px;
+        text-align: right;
+    }
+</style>
+</head>
+<body>
+<h1>🧮 Calculadora de Matrizes</h1>
+<p class="subtitle">Soma, subtração, multiplicação por escalar e entre matrizes</p>
+
+<div class="container">
+    <!-- PAINEL A: MATRIZ A -->
+    <div class="panel">
+        <h2>📐 Matriz A</h2>
+        <div class="controls">
+            <label>Linhas: <input type="number" id="aRows" value="2" min="1" max="6"></label>
+            <label>Colunas: <input type="number" id="aCols" value="2" min="1" max="6"></label>
+            <button class="secondary" onclick="resizeMatrix('A')">Redimensionar</button>
+            <button class="success" onclick="fillRandom('A')">🎲 Aleatória</button>
+            <button class="secondary" onclick="fillIdentity('A')">I</button>
+            <button class="secondary" onclick="clearMatrix('A')">🗑 Limpar</button>
+        </div>
+        <div id="matrixA" class="matrix"></div>
+    </div>
+
+    <!-- PAINEL B: MATRIZ B -->
+    <div class="panel">
+        <h2>📐 Matriz B</h2>
+        <div class="controls">
+            <label>Linhas: <input type="number" id="bRows" value="2" min="1" max="6"></label>
+            <label>Colunas: <input type="number" id="bCols" value="2" min="1" max="6"></label>
+            <button class="secondary" onclick="resizeMatrix('B')">Redimensionar</button>
+            <button class="success" onclick="fillRandom('B')">🎲 Aleatória</button>
+            <button class="secondary" onclick="fillIdentity('B')">I</button>
+            <button class="secondary" onclick="clearMatrix('B')">🗑 Limpar</button>
+        </div>
+        <div id="matrixB" class="matrix"></div>
+    </div>
+
+    <!-- PAINEL DE OPERAÇÕES -->
+    <div class="panel" style="grid-column: 1 / -1;">
+        <h2>⚙️ Operação</h2>
+        <div class="op-row">
+            <select id="operation">
+                <option value="add">A + B (soma)</option>
+                <option value="sub">A − B (subtração)</option>
+                <option value="scalarA">k × A (escalar pela esquerda)</option>
+                <option value="scalarB">k × B (escalar pela esquerda)</option>
+                <option value="mul">A × B (multiplicação)</option>
+                <option value="mulBA">B × A (multiplicação invertida)</option>
+                <option value="transposeA">Aᵀ (transposta de A)</option>
+                <option value="transposeB">Bᵀ (transposta de B)</option>
+            </select>
+            <span class="scalar-input" id="scalarGroup" style="display:none;">
+                <label>k =</label>
+                <input type="number" id="scalarValue" value="2" step="any">
+            </span>
+            <button onclick="calculate()" style="background: linear-gradient(135deg, #38a169, #2f855a); padding: 10px 24px; font-size: 14px;">
+                ▶ Calcular
+            </button>
+        </div>
+
+        <div class="info-box" id="infoBox">
+            <strong>💡 Dica:</strong> digite os valores nas células das matrizes A e B, escolha uma operação e clique em <em>Calcular</em>.
+            A multiplicação A×B exige que <em>colunas de A = linhas de B</em>.
+        </div>
+
+        <div id="resultDisplay" class="empty">
+            O resultado aparecerá aqui
+        </div>
+    </div>
+</div>
+
+<script>
+    // Estado das matrizes (cache leve em memória, redimensionável)
+    let matA = [[0, 0], [0, 0]];
+    let matB = [[0, 0], [0, 0]];
+
+    function $(id) { return document.getElementById(id); }
+
+    function buildMatrixHTML(name, rows, cols) {
+        const container = $('matrix' + name);
+        container.style.gridTemplateColumns = `repeat(${cols}, max-content)`;
+        let html = '';
+        for (let i = 0; i < rows; i++) {
+            for (let j = 0; j < cols; j++) {
+                const value = (name === 'A' ? matA : matB)[i]?.[j] ?? 0;
+                html += `<input type="number" step="any" data-row="${i}" data-col="${j}" value="${value}" oninput="syncInput('${name}', ${i}, ${j}, this.value)">`;
+            }
+        }
+        container.innerHTML = html;
+    }
+
+    function syncInput(name, i, j, val) {
+        const v = val === '' ? 0 : Number(val);
+        if (name === 'A') matA[i][j] = v;
+        else matB[i][j] = v;
+    }
+
+    function resizeMatrix(name) {
+        const r = Math.max(1, Math.min(6, parseInt($((name === 'A' ? 'aRows' : 'bRows')).value) || 1));
+        const c = Math.max(1, Math.min(6, parseInt($((name === 'A' ? 'aCols' : 'bCols')).value) || 1));
+        if (name === 'A') {
+            $('aRows').value = r;
+            $('aCols').value = c;
+        } else {
+            $('bRows').value = r;
+            $('bCols').value = c;
+        }
+        const mat = (name === 'A' ? matA : matB);
+        const newMat = [];
+        for (let i = 0; i < r; i++) {
+            newMat.push([]);
+            for (let j = 0; j < c; j++) {
+                newMat[i][j] = (mat[i] && mat[i][j] !== undefined) ? mat[i][j] : 0;
+            }
+        }
+        if (name === 'A') matA = newMat;
+        else matB = newMat;
+        buildMatrixHTML(name, r, c);
+    }
+
+    function fillRandom(name) {
+        const r = parseInt($((name === 'A' ? 'aRows' : 'bRows')).value);
+        const c = parseInt($((name === 'A' ? 'aCols' : 'bCols')).value);
+        const mat = (name === 'A' ? matA : matB);
+        for (let i = 0; i < r; i++) {
+            for (let j = 0; j < c; j++) {
+                mat[i][j] = Math.floor(Math.random() * 19) - 9; // -9 a 9
+            }
+        }
+        buildMatrixHTML(name, r, c);
+    }
+
+    function fillIdentity(name) {
+        const r = parseInt($((name === 'A' ? 'aRows' : 'bRows')).value);
+        const c = parseInt($((name === 'A' ? 'aCols' : 'bCols')).value);
+        const n = Math.min(r, c);
+        const mat = (name === 'A' ? matA : matB);
+        for (let i = 0; i < r; i++) {
+            for (let j = 0; j < c; j++) {
+                mat[i][j] = (i === j && i < n) ? 1 : 0;
+            }
+        }
+        buildMatrixHTML(name, r, c);
+    }
+
+    function clearMatrix(name) {
+        const r = parseInt($((name === 'A' ? 'aRows' : 'bRows')).value);
+        const c = parseInt($((name === 'A' ? 'aCols' : 'bCols')).value);
+        const mat = (name === 'A' ? matA : matB);
+        for (let i = 0; i < r; i++) {
+            for (let j = 0; j < c; j++) mat[i][j] = 0;
+        }
+        buildMatrixHTML(name, r, c);
+    }
+
+    // ========== OPERAÇÕES ==========
+    function add(a, b) {
+        if (!sameShape(a, b)) throw new Error('Soma exige matrizes de mesma dimensão');
+        return a.map((row, i) => row.map((v, j) => v + b[i][j]));
+    }
+    function sub(a, b) {
+        if (!sameShape(a, b)) throw new Error('Subtração exige matrizes de mesma dimensão');
+        return a.map((row, i) => row.map((v, j) => v - b[i][j]));
+    }
+    function scalar(k, a) {
+        return a.map(row => row.map(v => k * v));
+    }
+    function mul(a, b) {
+        const r = a.length, c = b[0].length, k = a[0].length;
+        if (a[0].length !== b.length) throw new Error(`Multiplicação impossível: A é ${a.length}×${a[0].length}, B é ${b.length}×${b[0].length}. Colunas de A (${a[0].length}) deve = linhas de B (${b.length}).`);
+        const out = Array.from({ length: r }, () => Array(c).fill(0));
+        for (let i = 0; i < r; i++)
+            for (let j = 0; j < c; j++)
+                for (let kk = 0; kk < k; kk++)
+                    out[i][j] += a[i][kk] * b[kk][j];
+        return out;
+    }
+    function transpose(a) {
+        const r = a.length, c = a[0].length;
+        const out = Array.from({ length: c }, () => Array(r).fill(0));
+        for (let i = 0; i < r; i++)
+            for (let j = 0; j < c; j++)
+                out[j][i] = a[i][j];
+        return out;
+    }
+    function sameShape(a, b) {
+        return a.length === b.length && a[0].length === b[0].length;
+    }
+
+    // ========== UI ==========
+    function updateScalarVisibility() {
+        const op = $('operation').value;
+        $('scalarGroup').style.display = (op === 'scalarA' || op === 'scalarB') ? 'flex' : 'none';
+        const info = $('infoBox');
+        if (op === 'add' || op === 'sub') {
+            info.innerHTML = '<strong>📝 Regra:</strong> A e B devem ter a <em>mesma dimensão</em>. A operação é elemento a elemento.';
+        } else if (op === 'mul' || op === 'mulBA') {
+            info.innerHTML = '<strong>📝 Regra:</strong> Para A×B funcionar, o <em>número de colunas de A</em> deve ser igual ao <em>número de linhas de B</em>. Em geral, A×B ≠ B×A.';
+        } else if (op === 'scalarA' || op === 'scalarB') {
+            info.innerHTML = '<strong>📝 Regra:</strong> multiplica cada elemento da matriz pelo escalar <em>k</em>. Não altera as dimensões.';
+        } else if (op === 'transposeA' || op === 'transposeB') {
+            info.innerHTML = '<strong>📝 Regra:</strong> troca linhas por colunas. Uma matriz m×n vira n×m. Usa só uma matriz (A ou B).';
+        }
+    }
+
+    function renderResult(result, opName) {
+        const box = $('resultDisplay');
+        box.classList.remove('empty');
+        const r = result.length, c = result[0].length;
+        let html = `<div class="result-label">${opName} &nbsp;(${r}×${c})</div>`;
+        html += `<div class="result-matrix" style="grid-template-columns: repeat(${c}, max-content);">`;
+        for (let i = 0; i < r; i++) {
+            for (let j = 0; j < c; j++) {
+                const v = result[i][j];
+                const formatted = Number.isInteger(v) ? v : parseFloat(v.toFixed(4));
+                html += `<div class="cell">${formatted}</div>`;
+            }
+        }
+        html += '</div>';
+        box.innerHTML = html;
+    }
+
+    function renderError(msg) {
+        const box = $('resultDisplay');
+        box.classList.remove('empty');
+        box.innerHTML = `<div class="error-msg">❌ ${msg}</div>`;
+    }
+
+    function calculate() {
+        try {
+            // Relê os inputs para garantir sincronia
+            syncFromInputs('A');
+            syncFromInputs('B');
+            const op = $('operation').value;
+            let result, label;
+            switch (op) {
+                case 'add':        result = add(matA, matB); label = 'A + B'; break;
+                case 'sub':        result = sub(matA, matB); label = 'A − B'; break;
+                case 'scalarA': {
+                    const k = Number($('scalarValue').value);
+                    result = scalar(k, matA); label = `${k} × A`; break;
+                }
+                case 'scalarB': {
+                    const k = Number($('scalarValue').value);
+                    result = scalar(k, matB); label = `${k} × B`; break;
+                }
+                case 'mul':        result = mul(matA, matB); label = 'A × B'; break;
+                case 'mulBA':      result = mul(matB, matA); label = 'B × A'; break;
+                case 'transposeA': result = transpose(matA); label = 'Aᵀ'; break;
+                case 'transposeB': result = transpose(matB); label = 'Bᵀ'; break;
+            }
+            renderResult(result, label);
+        } catch (e) {
+            renderError(e.message);
+        }
+    }
+
+    function syncFromInputs(name) {
+        const inputs = $('matrix' + name).querySelectorAll('input');
+        inputs.forEach(inp => {
+            const i = Number(inp.dataset.row);
+            const j = Number(inp.dataset.col);
+            const v = inp.value === '' ? 0 : Number(inp.value);
+            if (name === 'A') matA[i][j] = v; else matB[i][j] = v;
+        });
+    }
+
+    // Eventos
+    $('operation').addEventListener('change', updateScalarVisibility);
+
+    // Inicializa
+    buildMatrixHTML('A', 2, 2);
+    buildMatrixHTML('B', 2, 2);
+    updateScalarVisibility();
+</script>
+</body>
+</html>
